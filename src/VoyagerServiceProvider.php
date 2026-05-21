@@ -129,7 +129,9 @@ class VoyagerServiceProvider extends ServiceProvider
 
         $this->bootTranslatorCollectionMacros();
 
-        if (method_exists('Paginator', 'useBootstrap')) {
+        if (method_exists(Paginator::class, 'useBootstrapFive')) {
+            Paginator::useBootstrapFive();
+        } elseif (method_exists(Paginator::class, 'useBootstrap')) {
             Paginator::useBootstrap();
         }
     }
@@ -301,6 +303,10 @@ class VoyagerServiceProvider extends ServiceProvider
 
         // Gates
         foreach ($this->gates as $gate) {
+            if ($gate === 'browse_database' && !config('voyager.database.enabled', false)) {
+                continue;
+            }
+
             Gate::define($gate, function ($user) use ($gate) {
                 return $user->hasPermission($gate);
             });

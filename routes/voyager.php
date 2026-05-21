@@ -115,10 +115,12 @@ Route::group(['as' => 'voyager.'], function () {
             Route::delete('{id}', ['uses' => $namespacePrefix.'VoyagerBreadController@destroy',  'as' => 'delete']);
             Route::post('relationship', ['uses' => $namespacePrefix.'VoyagerBreadController@addRelationship',  'as' => 'relationship']);
             Route::get('delete_relationship/{id}', ['uses' => $namespacePrefix.'VoyagerBreadController@deleteRelationship',  'as' => 'delete_relationship']);
+            Route::get('{table}/schema', ['uses' => $namespacePrefix.'VoyagerBreadController@tableSchema', 'as' => 'table-schema']);
         });
 
-        // Database Routes
-        Route::resource('database', $namespacePrefix.'VoyagerDatabaseController');
+        if (config('voyager.database.enabled', false)) {
+            Route::resource('database', $namespacePrefix.'VoyagerDatabaseController');
+        }
 
         // Compass Routes
         Route::group([

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - '1.*'
+      - 'feat/laravel-12'
   pull_request:
     types:
       - synchronize
@@ -33,7 +34,7 @@ jobs:
 
       # Install PHP dependencies
       - name: Install Composer dependencies
-        run: composer require "illuminate/support:11.*" --no-ansi
+        run: composer require "illuminate/support:12.*" --no-ansi
 
       # Install NPM dependencies
       - name: Install Dependencies

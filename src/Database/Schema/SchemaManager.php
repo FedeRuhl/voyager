@@ -5,7 +5,6 @@ namespace TCG\Voyager\Database\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Collection;
 
 abstract class SchemaManager
 {
@@ -33,18 +32,6 @@ abstract class SchemaManager
         return Schema::hasTable($table[0]);
     }
 
-    public static function listTables()
-    {
-        $tables = [];
-        $tableNames = Schema::getConnection()->getSchemaBuilder()->getTables();
-
-        foreach ($tableNames as $tableName) {
-            $tables[$tableName] = static::listTableDetails($tableName);
-        }
-
-        return $tables;
-    }
-
     public static function listTableDetails($tableName)
     {
         $columns = Schema::getColumnListing($tableName);
@@ -70,11 +57,17 @@ abstract class SchemaManager
                 $indexes = [$indexes[1]];
             }
 
+            $indexType = null;
+            if (!empty($indexes)) {
+                $firstIndex = reset($indexes);
+                $indexType = substr($firstIndex['type'] ?? ($firstIndex['name'] ?? ''), 0, 3);
+            }
+
             return [
                 'field' => $column,
                 'type' => $columnDetails['type'],
                 'null' => $columnDetails['nullable'],
-                'key' => !empty($indexes) ? substr($indexes[0]['type'], 0, 3) : null,
+                'key' => $indexType ?: null,
                 'default' => $columnDetails['default'],
                 'extra' => $columnDetails['auto_increment'] ? 'auto_increment' : '',
                 'indexes' => $indexes,
@@ -118,7 +111,7 @@ abstract class SchemaManager
 
         return [
             'type' => $columnType,
-            'nullable' => !($columnInfo['nullable'] ?? false),
+            'nullable' => (bool) ($columnInfo['nullable'] ?? false),
             'default' => $columnInfo['default'] ?? null,
             'auto_increment' => ($columnInfo['auto_increment'] ?? false),
         ];
@@ -132,6 +125,7 @@ abstract class SchemaManager
     protected static function getColumnIndexes($table, $column)
     {
         $tableIndexes = static::getTableIndexes($table);
+
         return collect($tableIndexes)->filter(function ($index) use ($column) {
             return in_array($column, $index['columns']);
         })->toArray();
@@ -144,19 +138,43 @@ abstract class SchemaManager
 
     public static function listTableNames()
     {
-        $connection = Schema::getConnection();
+        $hidden = config('voyager.database.tables.hidden', []);
+        $excluded = array_merge($hidden, ['migrations', 'failed_jobs', 'password_resets']);
 
-        // Check if the connection supports the getTables method
-        if (method_exists($connection->getSchemaBuilder(), 'getTables')) {
-            $tables = $connection->getSchemaBuilder()->getTables();
-            return collect($tables)->pluck('name')->values()->all();
+        if (method_exists(Schema::class, 'getTableListing')) {
+            $tables = Schema::getTableListing(schemaQualified: false);
+        } else {
+            $builder = Schema::getConnection()->getSchemaBuilder();
+            if (!method_exists($builder, 'getTables')) {
+                return [];
+            }
+
+            $tables = collect($builder->getTables())->map(function ($table) {
+                if (is_array($table)) {
+                    $name = $table['name'] ?? null;
+                    if ($name && isset($table['schema']) && !str_contains($name, '.')) {
+                        return $table['schema'].'.'.$name;
+                    }
+
+                    return $name;
+                }
+
+                return $table;
+            })->filter()->values()->all();
         }
 
-        // Fallback method if getTables is not available
-        $tables = $connection->getDoctrineSchemaManager()->listTableNames();
+        return collect($tables)
+            ->map(function ($name) {
+                if (is_string($name) && str_contains($name, '.')) {
+                    return substr($name, strrpos($name, '.') + 1);
+                }
 
-        // Filter out tables that should be excluded (like migrations)
-        $excludedTables = ['migrations', 'failed_jobs', 'password_resets'];
-        return array_values(array_diff($tables, $excludedTables));
+                return $name;
+            })
+            ->reject(function ($name) use ($excluded) {
+                return in_array($name, $excluded, true);
+            })
+            ->values()
+            ->all();
     }
 }

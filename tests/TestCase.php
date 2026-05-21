@@ -53,6 +53,12 @@ class TestCase extends OrchestraTestCase
 
     public function tearDown(): void
     {
+        if (!isset($this->app)) {
+            parent::tearDown();
+
+            return;
+        }
+
         // Restore default exception handler
         $this->app->forgetInstance(ExceptionHandler::class);
 
@@ -84,6 +90,7 @@ class TestCase extends OrchestraTestCase
         ]);
 
         // Setup Voyager configuration
+        $app['config']->set('voyager.database.enabled', false);
         $app['config']->set('voyager.user.namespace', User::class);
 
         // Setup Authentication configuration

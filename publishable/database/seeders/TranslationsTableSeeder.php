@@ -148,64 +148,66 @@ class TranslationsTableSeeder extends Seeder
     {
         $_tpl = ['menu_items', 'title'];
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.dashboard'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Painel de Controle');
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.media'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Media');
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.posts'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Publicações');
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.users'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Utilizadores');
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.categories'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Categorias');
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.pages'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Páginas');
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.roles'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Funções');
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.tools'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Ferramentas');
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.menu_builder'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Menus');
         }
 
-        $_item = $this->findMenuItem(__('voyager::seeders.menu_items.database'));
-        if ($_item->exists) {
-            $this->trans('pt', $this->arr($_tpl, $_item->id), 'Base de dados');
+        if (config('voyager.database.enabled', false)) {
+            $_item = $this->findMenuItem(__('voyager::seeders.menu_items.database'));
+            if ($_item && $_item->exists) {
+                $this->trans('pt', $this->arr($_tpl, $_item->id), 'Base de dados');
+            }
         }
 
         $_item = $this->findMenuItem(__('voyager::seeders.menu_items.settings'));
-        if ($_item->exists) {
+        if ($_item && $_item->exists) {
             $this->trans('pt', $this->arr($_tpl, $_item->id), 'Configurações');
         }
     }
 
     private function findMenuItem($title)
     {
-        return MenuItem::where('title', $title)->firstOrFail();
+        return MenuItem::where('title', $title)->first();
     }
 
     private function arr($par, $id)

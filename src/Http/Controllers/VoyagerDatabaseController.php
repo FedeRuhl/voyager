@@ -20,8 +20,16 @@ use TCG\Voyager\Facades\Voyager;
 
 class VoyagerDatabaseController extends Controller
 {
+    protected function ensureDatabaseEnabled(): void
+    {
+        if (!config('voyager.database.enabled', false)) {
+            abort(404);
+        }
+    }
+
     public function index()
     {
+        $this->ensureDatabaseEnabled();
         $this->authorize('browse_database');
 
         $dataTypes = Voyager::model('DataType')->select('id', 'name', 'slug')->get()->keyBy('name')->toArray();
@@ -49,6 +57,7 @@ class VoyagerDatabaseController extends Controller
      */
     public function create()
     {
+        $this->ensureDatabaseEnabled();
         $this->authorize('browse_database');
 
         $db = $this->prepareDbManager('create');
@@ -65,6 +74,7 @@ class VoyagerDatabaseController extends Controller
      */
     public function store(Request $request)
     {
+        $this->ensureDatabaseEnabled();
         $this->authorize('browse_database');
 
         try {
@@ -121,6 +131,7 @@ class VoyagerDatabaseController extends Controller
      */
     public function edit($table)
     {
+        $this->ensureDatabaseEnabled();
         $this->authorize('browse_database');
 
         if (!SchemaManager::tableExists($table)) {
@@ -143,6 +154,7 @@ class VoyagerDatabaseController extends Controller
      */
     public function update(Request $request)
     {
+        $this->ensureDatabaseEnabled();
         $this->authorize('browse_database');
 
         $table = json_decode($request->table, true);
@@ -215,6 +227,7 @@ class VoyagerDatabaseController extends Controller
 
     public function reorder_column(Request $request)
     {
+        $this->ensureDatabaseEnabled();
         $this->authorize('browse_database');
 
         if ($request->ajax()) {
@@ -241,6 +254,7 @@ class VoyagerDatabaseController extends Controller
      */
     public function show($table)
     {
+        $this->ensureDatabaseEnabled();
         $this->authorize('browse_database');
 
         $additional_attributes = [];
@@ -266,6 +280,7 @@ class VoyagerDatabaseController extends Controller
      */
     public function destroy($table)
     {
+        $this->ensureDatabaseEnabled();
         $this->authorize('browse_database');
 
         try {

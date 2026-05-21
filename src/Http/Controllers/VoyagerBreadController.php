@@ -139,6 +139,26 @@ class VoyagerBreadController extends Controller
         return Voyager::view('voyager::tools.bread.edit-add', compact('dataType', 'fieldOptions', 'isModelTranslatable', 'tables', 'dataTypeRelationships', 'scopes'));
     }
 
+    public function tableSchema($table)
+    {
+        $this->authorize('browse_bread');
+
+        $table = Str::replaceFirst(DB::getTablePrefix(), '', $table);
+
+        $additional_attributes = [];
+        $model_name = Voyager::model('DataType')->where('name', $table)->pluck('model_name')->first();
+        if (isset($model_name)) {
+            $model = app($model_name);
+            if (isset($model->additional_attributes)) {
+                foreach ($model->additional_attributes as $attribute) {
+                    $additional_attributes[$attribute] = [];
+                }
+            }
+        }
+
+        return response()->json(collect(SchemaManager::describeTable($table))->merge($additional_attributes));
+    }
+
     /**
      * Update BREAD.
      *
