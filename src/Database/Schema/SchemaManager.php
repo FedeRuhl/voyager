@@ -140,16 +140,17 @@ abstract class SchemaManager
     {
         $hidden = config('voyager.database.tables.hidden', []);
         $excluded = array_merge($hidden, ['migrations', 'failed_jobs', 'password_resets']);
+        $builder = Schema::getConnection()->getSchemaBuilder();
+        $schema = $builder->getCurrentSchemaName() ?? Schema::getConnection()->getDatabaseName();
 
         if (method_exists(Schema::class, 'getTableListing')) {
-            $tables = Schema::getTableListing(schemaQualified: false);
+            $tables = Schema::getTableListing(schema: $schema, schemaQualified: false);
         } else {
-            $builder = Schema::getConnection()->getSchemaBuilder();
             if (!method_exists($builder, 'getTables')) {
                 return [];
             }
 
-            $tables = collect($builder->getTables())->map(function ($table) {
+            $tables = collect($builder->getTables($schema))->map(function ($table) {
                 if (is_array($table)) {
                     $name = $table['name'] ?? null;
                     if ($name && isset($table['schema']) && !str_contains($name, '.')) {
