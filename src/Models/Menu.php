@@ -52,17 +52,29 @@ class Menu extends Model
      */
     public static function display($menuName, $type = null, array $options = [])
     {
-        // GET THE MENU - sort collection in blade
-        $menu = \Cache::remember('voyager_menu_'.$menuName, \Carbon\Carbon::now()->addDays(30), function () use ($menuName) {
-            return static::where('name', '=', $menuName)
+        $menuIdCacheKey = 'voyager_menu_'.$menuName.'_id';
+        $menuId = \Cache::remember($menuIdCacheKey, \Carbon\Carbon::now()->addDays(30), function () use ($menuName) {
+            $menu = static::where('name', '=', $menuName)->first();
+
+            return $menu ? $menu->getKey() : null;
+        });
+
+        if ($menuId === null) {
+            \Cache::forget($menuIdCacheKey);
+
+            return false;
+        }
+
+        $menu = static::query()
+            ->whereKey($menuId)
             ->with(['parent_items.children' => function ($q) {
                 $q->orderBy('order');
             }])
             ->first();
-        });
 
-        // Check for Menu Existence
-        if (!isset($menu)) {
+        if ($menu === null) {
+            static::forgetMenuCacheKeys($menuName);
+
             return false;
         }
 
@@ -102,7 +114,13 @@ class Menu extends Model
 
     public function removeMenuFromCache()
     {
-        \Cache::forget('voyager_menu_'.$this->name);
+        static::forgetMenuCacheKeys($this->name);
+    }
+
+    protected static function forgetMenuCacheKeys(string $menuName): void
+    {
+        \Cache::forget('voyager_menu_'.$menuName);
+        \Cache::forget('voyager_menu_'.$menuName.'_id');
     }
 
     protected static function processItems($items)
