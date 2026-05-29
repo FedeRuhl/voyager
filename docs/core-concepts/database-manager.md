@@ -1,6 +1,6 @@
 # Database Manager
 
-> **Note:** The Database Manager is **hidden by default** in Voyager for Laravel 11 and 12 (`database.enabled` is `false` in `config/voyager.php`). Laravel removed Doctrine DBAL, which this tool depended on. Use [Laravel migrations](https://laravel.com/docs/migrations) to create and alter tables, then configure **BREAD** on those tables.
+> **Note:** The Database Manager is **hidden by default** in Voyager for Laravel 11, 12, and 13 (`database.enabled` is `false` in `config/voyager.php`). Laravel removed Doctrine DBAL, which this tool depended on. Use [Laravel migrations](https://laravel.com/docs/migrations) to create and alter tables, then configure **BREAD** on those tables.
 
 If you run a legacy stack with Doctrine DBAL installed, you may set `database.enabled` to `true` in `config/voyager.php` to show **Tools → Database** again. This is unsupported on Laravel 11+ without additional dependencies.
 

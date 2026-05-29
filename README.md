@@ -34,12 +34,14 @@ Laravel Admin & BREAD System (Browse, Read, Edit, Add, & Delete), supporting Lar
 
 > Want to use Laravel 10 or 11? Use [Voyager 1.7](https://github.com/the-control-group/voyager/tree/1.7)
 
-> **Laravel 12:** use the `feat/laravel-12` branch (or future release). Requires PHP 8.2+.
+> **Laravel 12:** use the `feat/laravel-12` branch. Requires PHP 8.2+.
+
+> **Laravel 13:** use the `feat/laravel-13` branch (or future release). Requires PHP 8.3+.
 
 ## Installation Steps
 
 > [!NOTE]
-> The **Database Manager** (Tools → Database) is disabled by default on Laravel 11+ and 12. Manage your schema with [Laravel migrations](https://laravel.com/docs/migrations), then use the **BREAD builder** on existing tables. To re-enable the legacy UI, set `database.enabled` to `true` in `config/voyager.php` (requires Doctrine DBAL and is not supported on modern Laravel).
+> The **Database Manager** (Tools → Database) is disabled by default on Laravel 11+, 12, and 13. Manage your schema with [Laravel migrations](https://laravel.com/docs/migrations), then use the **BREAD builder** on existing tables. To re-enable the legacy UI, set `database.enabled` to `true` in `config/voyager.php` (requires Doctrine DBAL and is not supported on modern Laravel).
 
 ### 1. Require the Package
 

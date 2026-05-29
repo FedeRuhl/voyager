@@ -5,6 +5,7 @@ on:
     branches:
       - '1.*'
       - 'feat/laravel-12'
+      - 'feat/laravel-13'
   pull_request:
     types:
       - synchronize
@@ -23,7 +24,7 @@ jobs:
       - name: Select PHP version
         uses: shivammathur/setup-php@master
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: mbstring, pdo_sqlite, fileinfo, gd
           coverage: pcov
 
@@ -34,7 +35,7 @@ jobs:
 
       # Install PHP dependencies
       - name: Install Composer dependencies
-        run: composer require "illuminate/support:12.*" --no-ansi
+        run: composer require "illuminate/support:13.*" --no-ansi
 
       # Install NPM dependencies
       - name: Install Dependencies

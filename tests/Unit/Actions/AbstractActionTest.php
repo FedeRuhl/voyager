@@ -4,8 +4,26 @@ namespace TCG\Voyager\Tests\Unit\Actions;
 
 use TCG\Voyager\Actions\AbstractAction;
 use TCG\Voyager\Facades\Voyager;
-use TCG\Voyager\Models\User;
 use TCG\Voyager\Tests\TestCase;
+
+class AbstractActionTestDouble extends AbstractAction
+{
+    public function getTitle()
+    {
+    }
+
+    public function getIcon()
+    {
+    }
+
+    public function getPolicy()
+    {
+    }
+
+    public function getDefaultRoute()
+    {
+    }
+}
 
 class AbstractActionTest extends TestCase
 {
@@ -38,18 +56,14 @@ class AbstractActionTest extends TestCase
      */
     public function testGetRouteWithEmptyKey()
     {
-        $stub = $this->getMockBuilder(AbstractAction::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['getDefaultRoute'])
-            ->getMockForAbstractClass();
+        $action = new class($this->userDataType, $this->user) extends AbstractActionTestDouble {
+            public function getDefaultRoute()
+            {
+                return true;
+            }
+        };
 
-        // The `getDefaultRoute` method is called as default inside the
-        // `getRoute` method to retrieve the route.
-        $stub->expects($this->any())
-             ->method('getDefaultRoute')
-             ->willReturn(true);
-
-        $this->assertTrue($stub->getRoute($this->userDataType->name));
+        $this->assertTrue($action->getRoute($this->userDataType->name));
     }
 
     /**
@@ -58,19 +72,14 @@ class AbstractActionTest extends TestCase
      */
     public function testGetRouteWithCustomKey()
     {
-        $stub = $this->getMockBuilder(AbstractAction::class)
-            ->disableOriginalConstructor()
-            ->addMethods(['getCustomRoute'])
-            ->getMockForAbstractClass();
+        $action = new class($this->userDataType, $this->user) extends AbstractActionTestDouble {
+            public function getCustomRoute()
+            {
+                return true;
+            }
+        };
 
-        // The key that's passed to the `getRoute` method will be capitalized
-        // and putted between 'get' and 'Route'. Calling `getRoute('custom')`
-        // will call the `getCustomRoute` method if it's defined.
-        $stub->expects($this->any())
-             ->method('getCustomRoute')
-             ->willReturn(true);
-
-        $this->assertTrue($stub->getRoute('custom'));
+        $this->assertTrue($action->getRoute('custom'));
     }
 
     /**
@@ -79,20 +88,18 @@ class AbstractActionTest extends TestCase
      */
     public function testConvertAttributesToHtml()
     {
-        $stub = $this->getMockBuilder(AbstractAction::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['getAttributes'])
-            ->getMockForAbstractClass();
+        $action = new class($this->userDataType, $this->user) extends AbstractActionTestDouble {
+            public function getAttributes()
+            {
+                return [
+                    'class'   => 'class1 class2',
+                    'data-id' => 5,
+                    'id'      => 'delete-5',
+                ];
+            }
+        };
 
-        $stub->expects($this->any())
-             ->method('getAttributes')
-             ->willReturn([
-                 'class'   => 'class1 class2',
-                 'data-id' => 5,
-                 'id'      => 'delete-5',
-             ]);
-
-        $this->assertEquals('class="class1 class2" data-id="5" id="delete-5"', $stub->convertAttributesToHtml());
+        $this->assertEquals('class="class1 class2" data-id="5" id="delete-5"', $action->convertAttributesToHtml());
     }
 
     /**
@@ -101,11 +108,10 @@ class AbstractActionTest extends TestCase
      */
     public function testShouldActionDisplayOnDataTypeWithDefaultDataType()
     {
-        $stub = $this->getMockBuilder(AbstractAction::class)
-            ->setConstructorArgs([$this->userDataType, $this->user])
-            ->getMockForAbstractClass();
+        $action = new class($this->userDataType, $this->user) extends AbstractActionTestDouble {
+        };
 
-        $this->assertTrue($stub->shouldActionDisplayOnDataType());
+        $this->assertTrue($action->shouldActionDisplayOnDataType());
     }
 
     /**
@@ -114,16 +120,16 @@ class AbstractActionTest extends TestCase
      */
     public function testTrueIsReturnedIfDataTypeMatchesTheOneWhereTheActionWasCreatedFor()
     {
-        $stub = $this->getMockBuilder(AbstractAction::class)
-            ->setConstructorArgs([$this->userDataType, $this->user])
-            ->onlyMethods(['getDataType'])
-            ->getMockForAbstractClass();
+        $userDataType = $this->userDataType;
 
-        $stub->expects($this->any())
-             ->method('getDataType')
-             ->willReturn($this->userDataType->name);
+        $action = new class($userDataType, $this->user) extends AbstractActionTestDouble {
+            public function getDataType()
+            {
+                return $this->dataType->name;
+            }
+        };
 
-        $this->assertTrue($stub->shouldActionDisplayOnDataType());
+        $this->assertTrue($action->shouldActionDisplayOnDataType());
     }
 
     /**
@@ -132,15 +138,13 @@ class AbstractActionTest extends TestCase
      */
     public function testFalseIsReturnedIfDataTypeDoesNotMatchesTheOneWhereTheActionWasCreatedFor()
     {
-        $stub = $this->getMockBuilder(AbstractAction::class)
-            ->setConstructorArgs([$this->userDataType, $this->user])
-            ->onlyMethods(['getDataType'])
-            ->getMockForAbstractClass();
+        $action = new class($this->userDataType, $this->user) extends AbstractActionTestDouble {
+            public function getDataType()
+            {
+                return 'not users';
+            }
+        };
 
-        $stub->expects($this->any())
-             ->method('getDataType')
-             ->willReturn($this->returnValue('not users')); // different data type
-
-        $this->assertFalse($stub->shouldActionDisplayOnDataType());
+        $this->assertFalse($action->shouldActionDisplayOnDataType());
     }
 }
